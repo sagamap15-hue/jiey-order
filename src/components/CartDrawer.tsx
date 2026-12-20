@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  buildWhatsAppOrderMessage,
   buildWhatsAppOrderUrl,
   formatAppDisplayName,
   formatRupiah,
@@ -74,18 +75,8 @@ export function CartDrawer({
   }, [isOpen, onClose]);
 
   const handleCopySummary = async () => {
-    const lines = ['Halo kak, aku mau order 🧸'];
-    items.forEach((item, index) => {
-      const addonSuffix = item.addonLabel ? ` + ${item.addonLabel}` : '';
-      lines.push(
-        `${index + 1}. ${formatAppDisplayName(item.appName)} – ${item.planType}${addonSuffix} – ${item.duration} x${item.quantity} = ${formatRupiah(item.unitPrice * item.quantity)}`
-      );
-    });
-    lines.push(`Total: ${formatRupiah(totalPrice)}`);
-    lines.push(`Nama Twitter/X aku: ${twitterHandle.trim() || '-'}`);
-
     try {
-      await navigator.clipboard.writeText(lines.join('\n'));
+      await navigator.clipboard.writeText(buildWhatsAppOrderMessage(items, twitterHandle));
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {

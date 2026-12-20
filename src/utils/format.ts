@@ -76,9 +76,9 @@ export function formatAppDisplayName(rawName: string): string {
 }
 
 /**
- * Buat URL WhatsApp otomatis dengan format pesan order yang rapi
+ * Buat teks pesan order WhatsApp yang rapi beserta permintaan info payment
  */
-export function buildWhatsAppOrderUrl(items: CartItem[], twitterHandle: string): string {
+export function buildWhatsAppOrderMessage(items: CartItem[], twitterHandle: string): string {
   const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const lines = ['Halo kak, aku mau order 🧸'];
 
@@ -93,13 +93,20 @@ export function buildWhatsAppOrderUrl(items: CartItem[], twitterHandle: string):
   lines.push(`Total: ${formatRupiah(total)}`);
 
   const trimmedHandle = twitterHandle.trim();
-  if (trimmedHandle) {
-    lines.push(`Nama Twitter/X aku: ${trimmedHandle}`);
-  } else {
-    lines.push('Nama Twitter/X aku: -');
-  }
+  lines.push(`Nama Twitter/X aku: ${trimmedHandle || '-'}`);
+  lines.push('');
+  lines.push('Boleh minta informasi payment-nya ya kak ⭐️🩷🙌🏻');
 
-  return `${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(lines.join('\n'))}`;
+  return lines.join('\n');
+}
+
+/**
+ * Buat URL WhatsApp otomatis dengan format pesan order yang rapi
+ */
+export function buildWhatsAppOrderUrl(items: CartItem[], twitterHandle: string): string {
+  return `${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
+    buildWhatsAppOrderMessage(items, twitterHandle)
+  )}`;
 }
 
 /**
